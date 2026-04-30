@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JCC CRM" />
+  <meta name="theme-color" content="#0e1a2b" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230e1a2b'/%3E%3Crect x='12' y='12' width='156' height='156' fill='none' stroke='%23c9a84c' stroke-width='4'/%3E%3Ctext x='90' y='108' font-family='Georgia,serif' font-size='68' fill='%23c9a84c' text-anchor='middle'%3EJC%3C/text%3E%3C/svg%3E" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>John Colin & Co — Rental CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #0e1a2b;
+    --navy-mid: #162236;
+    --navy-light: #1e3048;
+    --navy-border: #243a56;
+    --gold: #c9a84c;
+    --gold-light: #e2c47a;
+    --gold-dim: #8a6e2f;
+    --gold-mute: rgba(201,168,76,0.12);
+    --text: #f0ead8;
+    --text-muted: #8a9bb0;
+    --text-dim: #4e6070;
+    --danger: #c0392b;
+    --success: #2ecc71;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; }
+  body { background: var(--navy); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+
+  /* ── Header ── */
+  header {
+    background: var(--navy);
+    border-bottom: 1px solid var(--navy-border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .logo-text {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--text);
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+  .logo-text span { color: var(--gold); }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .header-stat {
+    text-align: right;
+  }
+  .header-stat-val {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .header-stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .header-divider { width: 1px; height: 32px; background: var(--navy-border); }
+
+  /* ── Layout ── */
+  .page { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 64px); }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--navy-mid);
+    border-right: 1px solid var(--navy-border);
+    padding: 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .sidebar-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    padding: 0.5rem 1.25rem 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.6rem 1.25rem;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--gold); border-left-color: var(--gold); background: var(--gold-mute); }
+  .nav-icon { width: 16px; text-align: center; font-size: 14px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--navy-light);
+    color: var(--text-muted);
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    border: 1px solid var(--navy-border);
+  }
+  .nav-item.active .nav-badge { background: var(--gold-mute); color: var(--gold); border-color: var(--gold-dim); }
+
+  .sidebar-stats {
+    margin-top: auto;
+    padding: 1.25rem;
+    border-top: 1px solid var(--navy-border);
+  }
+  .sidebar-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+  .sidebar-stat-row .label { color: var(--text-muted); }
+  .sidebar-stat-row .val { color: var(--gold); font-family: var(--font-display); font-size: 1rem; }
+
+  /* ── Main ── */
+  .main { padding: 2rem; overflow-y: auto; }
+
+  /* ── View panels ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── Page title ── */
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: var(--text);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.25rem;
+  }
+  .page-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 1.75rem; }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--navy-mid);
+    border: 1px solid var(--navy-border);
+    padding: 1.1rem 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+  .stat-card.highlight::before { opacity: 1; }
+  .stat-val {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; }
+
+  /* ── Toolbar ── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .search-input {
+    flex: 1;
+    max-width: 320px;
+    background: var(--navy-mid);
+    border: 1px solid var(--navy-border);
+    color: var(--text);
+    padding: 7px 12px 7px 32px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234e6070' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 10px center;
+  }
+  .search-input:focus { border-color: var(--gold-dim); }
+  .search-input::placeholder { color: var(--text-dim); }
+  select.filter-select {
+    background: var(--navy-mid);
+    border: 1px solid var(--navy-border);
+    color: var(--text-muted);
+    padding: 7px 10px;
+    font-size: 12px;
+    font-family: var(--font-body);
+    outline: none;
+    cursor: pointer;
+  }
+  select.filter-select:focus { border-color: var(--gold-dim); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--navy-border);
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+    border-color: var(--gold);
+    font-weight: 500;
+  }
+  .btn-gold:hover { background: var(--gold-light); border-color: var(--gold-light); color: var(--navy); }
+  .btn-ghost { border-color: transparent; }
+  .ml-auto { margin-left: auto; }
+
+  /* ── Table ── */
+  .table-wrap {
+    border: 1px solid var(--navy-border);
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th {
+    background: var(--navy-mid);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    font-weight: 500;
+    border-bottom: 1px solid var(--navy-border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { color: var(--gold); }
+  tbody tr { border-bottom: 1px solid rgba(36,58,86,0.6); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(201,168,76,0.04); }
+  tbody td { padding: 10px 14px; color: var(--text); vertical-align: middle; }
+  tbody td.muted { color: var(--text-muted); }
+  tbody td.mono { font-family: monospace; font-size: 11px; color: var(--text-muted); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 500;
+    border: 1px solid;
+  }
+  .badge-approved { color: #2ecc71; border-color: rgba(46,204,113,0.3); background: rgba(46,204,113,0.08); }
+  .badge-pending  { color: var(--gold); border-color: rgba(201,168,76,0.3); background: var(--gold-mute); }
+  .badge-no       { color: #e74c3c; border-color: rgba(231,76,60,0.3); background: rgba(231,76,60,0.08); }
+  .badge-posted   { color: #3498db; border-color: rgba(52,152,219,0.3); background: rgba(52,152,219,0.08); }
+  .badge-notposted{ color: var(--text-dim); border-color: var(--navy-border); background: transparent; }
+  .badge-closed   { color: var(--text-dim); border-color: var(--navy-border); background: transparent; }
+
+  .inline-select {
+    background: transparent;
+    border: 1px solid var(--navy-border);
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 3px 6px;
+    font-family: var(--font-body);
+    outline: none;
+    cursor: pointer;
+  }
+  .inline-select:focus { border-color: var(--gold-dim); }
+
+  .action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 14px;
+    padding: 3px 6px;
+    transition: color 0.15s;
+  }
+  .action-btn:hover { color: var(--gold); }
+  .action-btn.del:hover { color: #e74c3c; }
+
+  /* ── Add/Edit modal ── */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,16,26,0.85);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--navy-mid);
+    border: 1px solid var(--navy-border);
+    width: 100%;
+    max-width: 720px;
+    padding: 2rem;
+    position: relative;
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn { from { opacity:0; transform: translateY(-12px); } to { opacity:1; transform: translateY(0); } }
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--navy-border);
+    padding-bottom: 1rem;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .modal-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .close-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 20px; line-height: 1; padding: 2px; }
+  .close-btn:hover { color: var(--text); }
+  .modal-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--navy-border); margin-bottom: 1.5rem; }
+  .modal-tab {
+    padding: 7px 16px;
+    font-size: 12px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--font-body);
+    margin-bottom: -1px;
+    transition: color 0.15s;
+  }
+  .modal-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .full { grid-column: span 2; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+  .field input, .field select, .field textarea {
+    background: var(--navy-light);
+    border: 1px solid var(--navy-border);
+    color: var(--text);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold-dim); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--text-dim); }
+  .field select option { background: var(--navy-mid); }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--navy-border);
+  }
+
+  /* ── PDF parser panel ── */
+  .parser-panel {
+    background: var(--navy-mid);
+    border: 1px solid var(--navy-border);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .parser-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+  .upload-zone {
+    border: 1px dashed var(--navy-border);
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .upload-zone:hover { border-color: var(--gold-dim); background: var(--gold-mute); }
+  .upload-zone.has-file { border-color: var(--gold-dim); background: var(--gold-mute); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-label { font-size: 13px; color: var(--text-muted); }
+  .upload-label strong { color: var(--gold); }
+  .parse-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--navy-border); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .parse-status { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+
+  /* ── Agent tracker ── */
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .agent-card {
+    background: var(--navy-mid);
+    border: 1px solid var(--navy-border);
+    padding: 1.25rem;
+    transition: border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .agent-card:hover { border-color: var(--gold-dim); }
+  .agent-card:hover::after { opacity: 0.5; }
+  .agent-avatar {
+    width: 42px;
+    height: 42px;
+    background: var(--gold-mute);
+    border: 1px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .agent-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .agent-brokerage { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+  .agent-info { font-size: 11px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .agent-info a { color: var(--gold); text-decoration: none; }
+  .agent-info a:hover { text-decoration: underline; }
+  .agent-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--navy-border); }
+  .agent-listing-count { font-size: 11px; color: var(--text-muted); }
+  .agent-listing-count span { color: var(--gold); font-family: var(--font-display); font-size: 1rem; }
+  .agent-status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    display: inline-block; margin-right: 5px;
+  }
+  .dot-approved { background: #2ecc71; }
+  .dot-pending  { background: var(--gold); }
+  .dot-no       { background: #e74c3c; }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-dim);
+    font-size: 13px;
+    border: 1px dashed var(--navy-border);
+  }
+  .empty-state strong { display: block; font-family: var(--font-display); font-size: 1.2rem; color: var(--text-muted); margin-bottom: 6px; }
+
+  .gold-line { width: 32px; height: 1px; background: var(--gold); opacity: 0.5; margin: 6px 0; }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--navy-light);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    padding: 10px 18px;
+    font-size: 12px;
+    z-index: 999;
+    display: none;
+    animation: toastIn 0.2s ease;
+  }
+  @keyframes toastIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">JC</div>
+    <div class="logo-text">John Colin <span>&</span> Co</div>
+  </div>
+  <div class="header-right">
+    <div class="header-stat">
+      <div class="header-stat-val" id="hdr-listings">0</div>
+      <div class="header-stat-label">Active Listings</div>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-stat">
+      <div class="header-stat-val" id="hdr-pipeline">$0</div>
+      <div class="header-stat-label">Co-Broke Pipeline</div>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-stat">
+      <div class="header-stat-val" id="hdr-agents">0</div>
+      <div class="header-stat-label">Agent Contacts</div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Listings</div>
+    <div class="nav-item active" onclick="showView('listings')">
+      <span class="nav-icon">⊞</span> All Listings
+      <span class="nav-badge" id="nav-all">0</span>
+    </div>
+    <div class="nav-item" onclick="showView('add')">
+      <span class="nav-icon">＋</span> Add Listing
+    </div>
+
+    <div class="sidebar-section-label">Agents</div>
+    <div class="nav-item" onclick="showView('agents')">
+      <span class="nav-icon">◎</span> Agent Tracker
+      <span class="nav-badge" id="nav-agents">0</span>
+    </div>
+
+    <div class="sidebar-section-label">Filters</div>
+    <div class="nav-item" onclick="filterView('Approved')" id="filter-approved">
+      <span class="nav-icon" style="color:#2ecc71;">●</span> Approved
+      <span class="nav-badge" id="nav-approved">0</span>
+    </div>
+    <div class="nav-item" onclick="filterView('Pending')" id="filter-pending">
+      <span class="nav-icon" style="color:var(--gold);">●</span> Pending Approval
+      <span class="nav-badge" id="nav-pending">0</span>
+    </div>
+    <div class="nav-item" onclick="filterView('Posted')" id="filter-posted">
+      <span class="nav-icon" style="color:#3498db;">●</span> Posted on FB
+      <span class="nav-badge" id="nav-posted">0</span>
+    </div>
+
+    <div class="sidebar-stats">
+      <div class="gold-line"></div>
+      <div class="sidebar-stat-row">
+        <span class="label">Lee County</span>
+        <span class="val" id="stat-lee">0</span>
+      </div>
+      <div class="sidebar-stat-row">
+        <span class="label">Collier County</span>
+        <span class="val" id="stat-collier">0</span>
+      </div>
+      <div class="sidebar-stat-row">
+        <span class="label">Avg rent</span>
+        <span class="val" id="stat-avg-rent">—</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ── Listings view ── -->
+    <div class="view active" id="view-listings">
+      <div class="page-title">Rental Listings</div>
+      <div class="page-sub" id="listings-sub">All active co-brokerage listings</div>
+
+      <div class="stats-row">
+        <div class="stat-card highlight">
+          <div class="stat-val" id="s-total">0</div>
+          <div class="stat-label">Total listings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="s-approved">0</div>
+          <div class="stat-label">Agent approved</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="s-posted">0</div>
+          <div class="stat-label">Posted on FB</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="s-pipeline">$0</div>
+          <div class="stat-label">Co-broke pipeline</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input class="search-input" type="text" placeholder="Search address, agent, MLS#..." id="search-input" oninput="renderListings()" />
+        <select class="filter-select" id="county-filter" onchange="renderListings()">
+          <option value="">All counties</option>
+          <option>Lee</option><option>Collier</option><option>Charlotte</option><option>Sarasota</option>
+        </select>
+        <select class="filter-select" id="approval-filter" onchange="renderListings()">
+          <option value="">All approvals</option>
+          <option>Approved</option><option>Pending</option><option>No</option>
+        </select>
+        <button class="btn ml-auto" onclick="exportCSV()">↓ Export CSV</button>
+        <button class="btn btn-gold" onclick="showView('add')">+ Add Listing</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Address</th>
+              <th>Rent/mo</th>
+              <th>Bed/Ba</th>
+              <th>MLS #</th>
+              <th>Agent</th>
+              <th>Co-broke</th>
+              <th>County</th>
+              <th>Approval</th>
+              <th>FB Status</th>
+              <th>Link</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="listings-tbody">
+            <tr><td colspan="11"><div class="empty-state"><strong>No listings yet</strong>Add your first listing using the Add Listing tab</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Add listing view ── -->
+    <div class="view" id="view-add">
+      <div class="page-title">Add Listing</div>
+      <div class="page-sub">Upload a REALTOR Report PDF or paste MLS text to auto-fill</div>
+
+      <div class="parser-panel">
+        <div class="parser-title">AI Parser</div>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" accept=".pdf" id="pdf-input" onchange="handleFile(this)" />
+          <div class="upload-label" id="upload-label">Drop <strong>REALTOR Report PDF</strong> here or click to browse</div>
+        </div>
+        <div class="parse-actions">
+          <button class="btn btn-gold" id="parse-btn" onclick="parseListing()" disabled>Parse PDF</button>
+          <div class="parse-status" id="parse-status" style="display:none;"><div class="spinner"></div> Extracting listing data...</div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field full"><label>Address</label><input type="text" id="f-address" placeholder="2733 SW 11th Pl, Cape Coral, FL 33914" /></div>
+        <div class="field"><label>Monthly Rent</label><input type="text" id="f-rent" placeholder="$2,495" /></div>
+        <div class="field"><label>Bedrooms</label><input type="text" id="f-beds" placeholder="3" /></div>
+        <div class="field"><label>Bathrooms</label><input type="text" id="f-baths" placeholder="2" /></div>
+        <div class="field"><label>Sq Ft</label><input type="text" id="f-sqft" placeholder="1,853" /></div>
+        <div class="field"><label>MLS #</label><input type="text" id="f-mls" placeholder="2026011055" /></div>
+        <div class="field"><label>Listing Agent</label><input type="text" id="f-agent" placeholder="Mark Everson" /></div>
+        <div class="field"><label>Agent Phone</label><input type="text" id="f-phone" placeholder="239-699-2362" /></div>
+        <div class="field"><label>Agent Email</label><input type="text" id="f-email" placeholder="mark@markeverson.com" /></div>
+        <div class="field"><label>Brokerage</label><input type="text" id="f-brokerage" placeholder="Real Broker, LLC" /></div>
+        <div class="field"><label>Co-broke %</label><input type="text" id="f-cobroke" placeholder="50%" /></div>
+        <div class="field"><label>Co-broke $</label><input type="text" id="f-cobroke-amt" placeholder="$1,247" /></div>
+        <div class="field"><label>Security Deposit</label><input type="text" id="f-deposit" placeholder="$2,545" /></div>
+        <div class="field">
+          <label>County</label>
+          <select id="f-county">
+            <option value="">Select county</option>
+            <option>Lee</option><option>Collier</option><option>Charlotte</option><option>Sarasota</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Agent Approval</label>
+          <select id="f-approval">
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>FB Marketplace Status</label>
+          <select id="f-fb">
+            <option value="Not posted">Not posted</option>
+            <option value="Posted">Posted</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <div class="field full"><label>Share Link (OneHome / Portal URL)</label><input type="text" id="f-url" placeholder="https://portal.onehome.com/en-US/share/..." /></div>
+        <div class="field full"><label>Call Notes</label><textarea id="f-notes" placeholder="Agent approval notes, pet policy, follow-up items..."></textarea></div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:1.5rem;">
+        <button class="btn btn-gold" onclick="saveListing()">Save Listing</button>
+        <button class="btn" onclick="clearForm()">Clear</button>
+        <button class="btn btn-ghost ml-auto" onclick="showView('listings')">← Back to listings</button>
+      </div>
+    </div>
+
+    <!-- ── Agent tracker view ── -->
+    <div class="view" id="view-agents">
+      <div class="page-title">Agent Tracker</div>
+      <div class="page-sub">Contact directory — auto-populated from your listings</div>
+
+      <div class="toolbar">
+        <input class="search-input" type="text" placeholder="Search agent name or brokerage..." id="agent-search" oninput="renderAgents()" />
+        <button class="btn ml-auto btn-gold" onclick="showAddAgentModal()">+ Add Agent</button>
+      </div>
+      <div class="agent-grid" id="agent-grid">
+        <div class="empty-state" style="grid-column:1/-1;"><strong>No agents yet</strong>Agents are added automatically when you save listings</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── Add Agent Modal ── -->
+<div class="modal-bg" id="agent-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Add Agent Contact</div>
+        <div class="modal-sub">Manually add an agent to your tracker</div>
+      </div>
+      <button class="close-btn" onclick="closeAgentModal()">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Agent Name</label><input type="text" id="ma-name" placeholder="Mark Everson" /></div>
+      <div class="field"><label>Brokerage</label><input type="text" id="ma-brokerage" placeholder="Real Broker, LLC" /></div>
+      <div class="field"><label>Phone</label><input type="text" id="ma-phone" placeholder="239-699-2362" /></div>
+      <div class="field"><label>Email</label><input type="text" id="ma-email" placeholder="mark@markeverson.com" /></div>
+      <div class="field">
+        <label>Approval Status</label>
+        <select id="ma-approval">
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="field"><label>County</label>
+        <select id="ma-county">
+          <option value="">Select</option>
+          <option>Lee</option><option>Collier</option><option>Charlotte</option><option>Sarasota</option>
+        </select>
+      </div>
+      <div class="field full"><label>Notes</label><textarea id="ma-notes" placeholder="Call notes, relationship history..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeAgentModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveAgent()">Save Agent</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let listings = JSON.parse(localStorage.getItem('jcc_listings') || '[]');
+let agents   = JSON.parse(localStorage.getItem('jcc_agents')   || '[]');
+let pdfBase64 = null;
+let activeFilter = null;
+
+// ── Navigation ──
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  activeFilter = null;
+  if (v === 'listings') { renderListings(); document.querySelector('.nav-item').classList.add('active'); }
+  if (v === 'add')      { document.querySelectorAll('.nav-item')[1].classList.add('active'); }
+  if (v === 'agents')   { renderAgents(); document.querySelectorAll('.nav-item')[2].classList.add('active'); }
+}
+
+function filterView(status) {
+  showView('listings');
+  activeFilter = status;
+  const sub = { Approved: 'Approved listings', Pending: 'Pending agent approval', Posted: 'Posted on Facebook Marketplace' };
+  document.getElementById('listings-sub').textContent = sub[status] || 'All listings';
+  renderListings();
+  const map = { Approved: 'filter-approved', Pending: 'filter-pending', Posted: 'filter-posted' };
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById(map[status])?.classList.add('active');
+}
+
+// ── PDF parse ──
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('upload-label').innerHTML = `<strong>${file.name}</strong> — ready to parse`;
+  document.getElementById('upload-zone').classList.add('has-file');
+  const reader = new FileReader();
+  reader.onload = e => { pdfBase64 = e.target.result.split(',')[1]; document.getElementById('parse-btn').disabled = false; };
+  reader.readAsDataURL(file);
+}
+
+async function parseListing() {
+  if (!pdfBase64) return;
+  document.getElementById('parse-status').style.display = 'flex';
+  document.getElementById('parse-btn').disabled = true;
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are a real estate data extractor for Florida MLS rental listings. Extract all fields and return ONLY a valid JSON object with these keys: address, rent, beds, baths, sqft, mls_number, agent_name, agent_phone, agent_email, brokerage, cobroke_percent, cobroke_amount, security_deposit, county. If cobroke_amount is missing, calculate it as 50% of monthly rent. Use empty string for missing fields. No markdown, no preamble, raw JSON only.`,
+        messages: [{ role: 'user', content: [
+          { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdfBase64 } },
+          { type: 'text', text: 'Extract all listing fields from this MLS REALTOR Report.' }
+        ]}]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content.find(b => b.type === 'text')?.text || '{}';
+    const p = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    document.getElementById('f-address').value   = p.address || '';
+    document.getElementById('f-rent').value      = p.rent || '';
+    document.getElementById('f-beds').value      = p.beds || '';
+    document.getElementById('f-baths').value     = p.baths || '';
+    document.getElementById('f-sqft').value      = p.sqft || '';
+    document.getElementById('f-mls').value       = p.mls_number || '';
+    document.getElementById('f-agent').value     = p.agent_name || '';
+    document.getElementById('f-phone').value     = p.agent_phone || '';
+    document.getElementById('f-email').value     = p.agent_email || '';
+    document.getElementById('f-brokerage').value = p.brokerage || '';
+    document.getElementById('f-cobroke').value   = p.cobroke_percent || '';
+    document.getElementById('f-cobroke-amt').value = p.cobroke_amount || '';
+    document.getElementById('f-deposit').value   = p.security_deposit || '';
+    const sel = document.getElementById('f-county');
+    for (let o of sel.options) if (o.value.toLowerCase() === (p.county||'').toLowerCase()) { sel.value = o.value; break; }
+    showToast('Listing data extracted — review fields below');
+  } catch(e) { showToast('Parse error — fill fields manually'); }
+  document.getElementById('parse-status').style.display = 'none';
+  document.getElementById('parse-btn').disabled = false;
+}
+
+// ── Save listing ──
+function saveListing() {
+  const listing = {
+    id: Date.now(),
+    address:     document.getElementById('f-address').value,
+    rent:        document.getElementById('f-rent').value,
+    beds:        document.getElementById('f-beds').value,
+    baths:       document.getElementById('f-baths').value,
+    sqft:        document.getElementById('f-sqft').value,
+    mls:         document.getElementById('f-mls').value,
+    agent:       document.getElementById('f-agent').value,
+    phone:       document.getElementById('f-phone').value,
+    email:       document.getElementById('f-email').value,
+    brokerage:   document.getElementById('f-brokerage').value,
+    cobroke:     document.getElementById('f-cobroke').value,
+    cobroke_amt: document.getElementById('f-cobroke-amt').value,
+    deposit:     document.getElementById('f-deposit').value,
+    county:      document.getElementById('f-county').value,
+    approval:    document.getElementById('f-approval').value,
+    fb_status:   document.getElementById('f-fb').value,
+    url:         document.getElementById('f-url').value,
+    notes:       document.getElementById('f-notes').value,
+    added:       new Date().toLocaleDateString()
+  };
+  listings.push(listing);
+  localStorage.setItem('jcc_listings', JSON.stringify(listings));
+  upsertAgent(listing);
+  updateAll();
+  clearForm();
+  showView('listings');
+  showToast('Listing saved');
+}
+
+function upsertAgent(listing) {
+  if (!listing.agent) return;
+  const existing = agents.find(a => a.name.toLowerCase() === listing.agent.toLowerCase());
+  if (existing) {
+    if (listing.phone && !existing.phone) existing.phone = listing.phone;
+    if (listing.email && !existing.email) existing.email = listing.email;
+    if (listing.brokerage && !existing.brokerage) existing.brokerage = listing.brokerage;
+    if (listing.approval === 'Approved') existing.approval = 'Approved';
+  } else {
+    agents.push({ id: Date.now(), name: listing.agent, phone: listing.phone, email: listing.email, brokerage: listing.brokerage, county: listing.county, approval: listing.approval || 'Pending', notes: '', added: new Date().toLocaleDateString() });
+  }
+  localStorage.setItem('jcc_agents', JSON.stringify(agents));
+}
+
+function clearForm() {
+  ['f-address','f-rent','f-beds','f-baths','f-sqft','f-mls','f-agent','f-phone','f-email','f-brokerage','f-cobroke','f-cobroke-amt','f-deposit','f-notes','f-url'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-county').value = '';
+  document.getElementById('f-approval').value = 'Pending';
+  document.getElementById('f-fb').value = 'Not posted';
+  document.getElementById('pdf-input').value = '';
+  document.getElementById('upload-label').innerHTML = 'Drop <strong>REALTOR Report PDF</strong> here or click to browse';
+  document.getElementById('upload-zone').classList.remove('has-file');
+  document.getElementById('parse-btn').disabled = true;
+  pdfBase64 = null;
+}
+
+// ── Render listings ──
+function renderListings() {
+  const q   = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const cty = document.getElementById('county-filter')?.value || '';
+  const apr = document.getElementById('approval-filter')?.value || '';
+  let rows = listings.filter(l => {
+    if (activeFilter === 'Approved' && l.approval !== 'Approved') return false;
+    if (activeFilter === 'Pending'  && l.approval !== 'Pending')  return false;
+    if (activeFilter === 'Posted'   && l.fb_status !== 'Posted')  return false;
+    if (cty && l.county !== cty) return false;
+    if (apr && l.approval !== apr) return false;
+    if (q) { const hay = [l.address,l.agent,l.mls,l.brokerage].join(' ').toLowerCase(); if (!hay.includes(q)) return false; }
+    return true;
+  });
+  const tbody = document.getElementById('listings-tbody');
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="11"><div class="empty-state"><strong>No listings found</strong></div></td></tr>`; return; }
+  tbody.innerHTML = rows.map(l => `
+    <tr>
+      <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${l.address}">${l.address||'—'}</td>
+      <td style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:1rem;">${l.rent||'—'}</td>
+      <td class="muted">${l.beds||'—'}/${l.baths||'—'}</td>
+      <td class="mono">${l.mls||'—'}</td>
+      <td style="white-space:nowrap;">${l.agent||'—'}</td>
+      <td style="color:var(--gold-light);">${l.cobroke_amt||l.cobroke||'—'}</td>
+      <td class="muted">${l.county||'—'}</td>
+      <td>
+        <select class="inline-select" onchange="updateListing(${l.id},'approval',this.value)">
+          ${['Approved','Pending','No'].map(s=>`<option ${l.approval===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <select class="inline-select" onchange="updateListing(${l.id},'fb_status',this.value)">
+          ${['Not posted','Posted','Closed'].map(s=>`<option ${l.fb_status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td>${l.url?`<a href="${l.url}" style="color:var(--gold);font-size:11px;text-decoration:none;" target="_blank">View ↗</a>`:'—'}</td>
+      <td>
+        <button class="action-btn del" onclick="deleteListing(${l.id})" title="Delete">✕</button>
+      </td>
+    </tr>`).join('');
+}
+
+function updateListing(id, field, value) {
+  const l = listings.find(l => l.id === id);
+  if (l) { l[field] = value; localStorage.setItem('jcc_listings', JSON.stringify(listings)); updateAll(); }
+}
+
+function deleteListing(id) {
+  listings = listings.filter(l => l.id !== id);
+  localStorage.setItem('jcc_listings', JSON.stringify(listings));
+  updateAll();
+  renderListings();
+  showToast('Listing removed');
+}
+
+// ── Render agents ──
+function renderAgents() {
+  const q = (document.getElementById('agent-search')?.value || '').toLowerCase();
+  const grid = document.getElementById('agent-grid');
+  let list = agents.filter(a => !q || [a.name,a.brokerage].join(' ').toLowerCase().includes(q));
+  if (!list.length) { grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><strong>No agents found</strong></div>`; return; }
+  grid.innerHTML = list.map(a => {
+    const initials = a.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    const dotClass = { Approved:'dot-approved', Pending:'dot-pending', No:'dot-no' }[a.approval] || 'dot-pending';
+    const listingCount = listings.filter(l => l.agent?.toLowerCase() === a.name.toLowerCase()).length;
+    return `<div class="agent-card">
+      <div class="agent-avatar">${initials}</div>
+      <div class="agent-name"><span class="agent-status-dot ${dotClass}"></span>${a.name}</div>
+      <div class="agent-brokerage">${a.brokerage||'Independent'}</div>
+      <div class="agent-info">
+        ${a.phone?`<span>📞 <a href="tel:${a.phone}">${a.phone}</a></span>`:''}
+        ${a.email?`<span>✉ <a href="mailto:${a.email}">${a.email}</a></span>`:''}
+        ${a.county?`<span>📍 ${a.county} County</span>`:''}
+      </div>
+      <div class="agent-footer">
+        <div class="agent-listing-count"><span>${listingCount}</span> listing${listingCount!==1?'s':''}</div>
+        <select class="inline-select" onchange="updateAgent(${a.id},'approval',this.value)">
+          ${['Approved','Pending','No'].map(s=>`<option ${a.approval===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateAgent(id, field, value) {
+  const a = agents.find(a => a.id === id);
+  if (a) { a[field] = value; localStorage.setItem('jcc_agents', JSON.stringify(agents)); }
+}
+
+function showAddAgentModal() { document.getElementById('agent-modal').classList.add('open'); }
+function closeAgentModal()   { document.getElementById('agent-modal').classList.remove('open'); }
+
+function saveAgent() {
+  const a = {
+    id: Date.now(),
+    name:     document.getElementById('ma-name').value,
+    brokerage:document.getElementById('ma-brokerage').value,
+    phone:    document.getElementById('ma-phone').value,
+    email:    document.getElementById('ma-email').value,
+    approval: document.getElementById('ma-approval').value,
+    county:   document.getElementById('ma-county').value,
+    notes:    document.getElementById('ma-notes').value,
+    added:    new Date().toLocaleDateString()
+  };
+  if (!a.name) return;
+  agents.push(a);
+  localStorage.setItem('jcc_agents', JSON.stringify(agents));
+  closeAgentModal();
+  updateAll();
+  renderAgents();
+  showToast('Agent saved');
+  ['ma-name','ma-brokerage','ma-phone','ma-email','ma-notes'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ── Stats ──
+function updateAll() {
+  const total    = listings.length;
+  const approved = listings.filter(l=>l.approval==='Approved').length;
+  const pending  = listings.filter(l=>l.approval==='Pending').length;
+  const posted   = listings.filter(l=>l.fb_status==='Posted').length;
+  const lee      = listings.filter(l=>l.county==='Lee').length;
+  const collier  = listings.filter(l=>l.county==='Collier').length;
+
+  const pipeline = listings.reduce((sum,l) => {
+    const raw = (l.cobroke_amt||l.cobroke||'').replace(/[^0-9.]/g,'');
+    return sum + (parseFloat(raw)||0);
+  }, 0);
+
+  const rents = listings.map(l => parseFloat((l.rent||'').replace(/[^0-9.]/g,''))).filter(Boolean);
+  const avgRent = rents.length ? Math.round(rents.reduce((a,b)=>a+b,0)/rents.length) : 0;
+
+  document.getElementById('s-total').textContent    = total;
+  document.getElementById('s-approved').textContent = approved;
+  document.getElementById('s-posted').textContent   = posted;
+  document.getElementById('s-pipeline').textContent = '$' + pipeline.toLocaleString();
+  document.getElementById('hdr-listings').textContent = total;
+  document.getElementById('hdr-pipeline').textContent = '$' + pipeline.toLocaleString();
+  document.getElementById('hdr-agents').textContent   = agents.length;
+  document.getElementById('nav-all').textContent      = total;
+  document.getElementById('nav-agents').textContent   = agents.length;
+  document.getElementById('nav-approved').textContent = approved;
+  document.getElementById('nav-pending').textContent  = pending;
+  document.getElementById('nav-posted').textContent   = posted;
+  document.getElementById('stat-lee').textContent     = lee;
+  document.getElementById('stat-collier').textContent = collier;
+  document.getElementById('stat-avg-rent').textContent= avgRent ? '$'+avgRent.toLocaleString() : '—';
+}
+
+// ── Export ──
+function exportCSV() {
+  if (!listings.length) return;
+  const headers = ['Address','Rent','Beds','Baths','Sqft','MLS #','Agent','Phone','Email','Brokerage','Co-broke %','Co-broke $','Deposit','County','Approval','FB Status','Share Link','Notes','Added'];
+  const rows = listings.map(l => [l.address,l.rent,l.beds,l.baths,l.sqft,l.mls,l.agent,l.phone,l.email,l.brokerage,l.cobroke,l.cobroke_amt,l.deposit,l.county,l.approval,l.fb_status,l.url,l.notes,l.added].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv = [headers.join(','),...rows].join('\n');
+  const a = document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='jcc_listings.csv'; a.click();
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._t); t._t = setTimeout(()=>t.style.display='none', 2500);
+}
+
+// ── Init ──
+updateAll();
+renderListings();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
